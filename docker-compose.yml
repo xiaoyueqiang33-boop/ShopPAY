@@ -1,0 +1,42 @@
+services:
+  web:
+    build:
+      context: .docker
+      dockerfile: Dockerfile
+    container_name: nexus-mall-web
+    ports:
+      - "8090:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: nexus_mall
+      DB_USER: nexus
+      DB_PASS: nexus123
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: nexus-mall-db
+    environment:
+      MYSQL_ROOT_PASSWORD: nexus123
+      MYSQL_DATABASE: nexus_mall
+      MYSQL_USER: nexus
+      MYSQL_PASSWORD: nexus123
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --default-authentication-plugin=mysql_native_password
+    volumes:
+      - nexus_mall_mysql:/var/lib/mysql
+      - ./install/install.sql:/docker-entrypoint-initdb.d/01-install.sql:ro
+      - ./.docker/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-unexus", "-pnexus123"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  nexus_mall_mysql:

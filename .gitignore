@@ -1,0 +1,7 @@
+.docker/admin-login.json
+.docker/user-login.json
+.docker/admin-login-resp.json
+Thumbs.db
+Desktop.ini
+*.log
+.DS_Store
